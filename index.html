@@ -1,411 +1,305 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Таймер обратного отсчёта</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Где сейчас празднуют Новый год</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
 
-    html, body {
-      overflow-x: hidden;
-    }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
-      min-height: 100vh;
-      min-height: 100dvh;
-      background: radial-gradient(circle at 20% 30%, #0b0f1c, #03050b);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
-      padding: max(1rem, env(safe-area-inset-top))
-               max(1rem, env(safe-area-inset-right))
-               max(1rem, env(safe-area-inset-bottom))
-               max(1rem, env(safe-area-inset-left));
-    }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #0a0a12;
+    color: #e8e8f0;
+    min-height: 100vh;
+    padding: 20px;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(255, 50, 100, 0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(50, 100, 255, 0.12) 0%, transparent 50%);
+  }
 
-    .card {
-      background: rgba(18, 25, 45, 0.75);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(100, 180, 255, 0.25);
-      border-radius: clamp(2rem, 8vw, 3.5rem);
-      padding: clamp(1.6rem, 6vw, 3rem) clamp(1rem, 5vw, 2.8rem);
-      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.8),
-                  0 0 0 1px rgba(80, 160, 255, 0.1) inset,
-                  0 0 40px rgba(0, 140, 255, 0.3);
-      max-width: 900px;
-      width: 100%;
-    }
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+  }
 
-    .intro {
-      text-align: center;
-      animation: fadeIn 0.6s ease-out;
-    }
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
 
-    .intro-text {
-      font-size: clamp(1.2rem, 5vw, 2rem);
-      font-weight: 500;
-      color: #ffffff;
-      line-height: 1.4;
-      letter-spacing: 0.5px;
-      margin-bottom: clamp(2rem, 7vw, 3rem);
-      text-shadow: 0 0 25px #2f7dff, 0 0 60px #0044cc;
-    }
+  h1 {
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    font-weight: 800;
+    background: linear-gradient(90deg, #ff6b9d, #c44dff, #4d9fff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
 
-    .intro-text .name {
-      display: block;
-      font-size: clamp(1.9rem, 8vw, 3.2rem);
-      font-weight: 700;
-      letter-spacing: clamp(2px, 1vw, 4px);
-      margin-bottom: 0.8rem;
-      background: linear-gradient(135deg, #aac8ff, #6e9eff);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-shadow: 0 0 30px rgba(90, 160, 255, 0.7);
-    }
+  .subtitle {
+    color: #8888a0;
+    font-size: 1rem;
+  }
 
-    .buttons {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 1rem;
-    }
+  .now-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 28px;
+  }
 
-    .btn {
-      font-family: inherit;
-      font-size: clamp(0.95rem, 4vw, 1.15rem);
-      font-weight: 500;
-      letter-spacing: 1px;
-      padding: 1rem 2.4rem;
-      border-radius: 3rem;
-      border: 1px solid rgba(120, 180, 255, 0.4);
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.25s ease, background 0.25s ease;
-      background: rgba(40, 80, 160, 0.25);
-      color: #d6e6ff;
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      touch-action: manipulation;
-      user-select: none;
-      -webkit-user-select: none;
-      min-height: 48px;
-    }
+  .now-time {
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
 
-    .btn:active {
-      transform: scale(0.97);
-    }
+  .now-label {
+    color: #8888a0;
+    font-size: 0.9rem;
+    margin-top: 4px;
+  }
 
-    .btn.forgive {
-      border-color: rgba(100, 255, 180, 0.5);
-      background: rgba(20, 120, 80, 0.3);
-      color: #c9ffe6;
-      box-shadow: 0 0 25px rgba(0, 220, 130, 0.25);
-    }
+  .status-banner {
+    background: linear-gradient(90deg, #ff2d55, #ff6b00);
+    color: white;
+    text-align: center;
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin-bottom: 24px;
+    display: none;
+  }
 
-    .btn.reject {
-      border-color: rgba(255, 130, 130, 0.5);
-      background: rgba(140, 30, 30, 0.3);
-      color: #ffd6d6;
-      box-shadow: 0 0 25px rgba(255, 60, 60, 0.2);
-    }
+  .status-banner.show { display: block; }
 
-    @media (hover: hover) {
-      .btn:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 12px 30px rgba(0, 80, 200, 0.5);
-      }
-      .btn.forgive:hover {
-        background: rgba(30, 180, 120, 0.45);
-        box-shadow: 0 12px 35px rgba(0, 220, 130, 0.55);
-        color: #ffffff;
-      }
-      .btn.reject:hover {
-        background: rgba(200, 50, 50, 0.4);
-        box-shadow: 0 12px 35px rgba(255, 60, 60, 0.5);
-        color: #ffffff;
-      }
-    }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
 
-    @media (max-width: 480px) {
-      .buttons {
-        flex-direction: column;
-      }
-      .btn {
-        width: 100%;
-      }
-    }
+  .city {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 14px 18px;
+    transition: all 0.3s ease;
+  }
 
-    .timer-screen {
-      display: none;
-    }
+  .city.celebrating {
+    background: linear-gradient(90deg, rgba(255,45,85,0.25), rgba(255,107,0,0.15));
+    border-color: rgba(255,80,120,0.5);
+    box-shadow: 0 0 20px rgba(255,50,100,0.2);
+    transform: scale(1.02);
+  }
 
-    .timer-screen.active {
-      display: block;
-      animation: fadeIn 0.6s ease-out;
-    }
+  .city.already {
+    opacity: 0.55;
+  }
 
-    h1 {
-      text-align: center;
-      font-weight: 400;
-      font-size: clamp(0.95rem, 4vw, 1.5rem);
-      letter-spacing: clamp(1.5px, 0.6vw, 3px);
-      text-transform: uppercase;
-      color: #9fc9ff;
-      margin-bottom: 1rem;
-      text-shadow: 0 0 15px #2a6eff, 0 0 5px #1e4bb3;
-      word-break: break-word;
-      opacity: 0.9;
-    }
+  .city-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
 
-    .target-date {
-      text-align: center;
-      font-size: clamp(0.85rem, 3.5vw, 1.2rem);
-      color: #c0d4ff;
-      margin-bottom: clamp(1.6rem, 6vw, 2.8rem);
-      font-weight: 300;
-      letter-spacing: 0.5px;
-      background: linear-gradient(135deg, #aac8ff, #6e9eff);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      border-bottom: 1px dashed rgba(120, 180, 255, 0.3);
-      padding-bottom: 1.2rem;
-    }
+  .city-name {
+    font-weight: 600;
+    font-size: 1.05rem;
+  }
 
-    .countdown {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 0.4rem 0.8rem;
-    }
+  .city-tz {
+    font-size: 0.8rem;
+    color: #777790;
+  }
 
-    .time-block {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-width: clamp(58px, 18vw, 100px);
-      flex: 0 0 auto;
-    }
+  .city-time {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
 
-    .number {
-      font-size: clamp(2rem, 11vw, 5.5rem);
-      font-weight: 700;
-      line-height: 1;
-      color: #ffffff;
-      text-shadow: 0 0 20px #2f7dff, 0 0 40px #0044cc, 0 0 80px #002a80;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: clamp(1px, 0.6vw, 5px);
-      touch-action: manipulation;
-      user-select: none;
-      -webkit-user-select: none;
-    }
+  .city-clock {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
 
-    .label {
-      font-size: clamp(0.55rem, 2.4vw, 0.9rem);
-      text-transform: uppercase;
-      letter-spacing: clamp(0.8px, 0.4vw, 3px);
-      color: #7e9fd4;
-      margin-top: 0.6rem;
-      font-weight: 400;
-      text-shadow: 0 0 8px #0b1e3a;
-    }
+  .city-date {
+    font-size: 0.8rem;
+    color: #8888a0;
+  }
 
-    .divider {
-      font-size: clamp(1.6rem, 7vw, 4.5rem);
-      font-weight: 300;
-      color: #3e6eb0;
-      text-shadow: 0 0 20px #0044cc;
-      margin-top: -0.5rem;
-      opacity: 0.8;
-      animation: pulse 2s infinite;
-    }
+  .badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 20px;
+    margin-top: 4px;
+  }
 
-    @keyframes pulse {
-      0% { opacity: 0.4; }
-      50% { opacity: 1; }
-      100% { opacity: 0.4; }
-    }
+  .badge.now {
+    background: #ff2d55;
+    color: white;
+  }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(15px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+  .badge.done {
+    background: #2ecc71;
+    color: #0a0a12;
+  }
 
-    .surprise {
-      text-align: center;
-      animation: fadeIn 0.8s ease-out;
-    }
+  .badge.wait {
+    background: rgba(255,255,255,0.1);
+    color: #aaa;
+  }
 
-    .surprise img {
-      max-width: 100%;
-      max-height: 60vh;
-      height: auto;
-      width: auto;
-      border-radius: clamp(1rem, 4vw, 2rem);
-      box-shadow: 0 20px 60px rgba(0, 100, 255, 0.4),
-                  0 0 80px rgba(0, 140, 255, 0.25);
-      border: 1px solid rgba(120, 180, 255, 0.3);
-      display: block;
-      margin: 0 auto;
-      object-fit: contain;
-    }
-
-    .surprise-caption {
-      margin-top: clamp(1.2rem, 5vw, 2rem);
-      font-size: clamp(1rem, 4.5vw, 1.6rem);
-      font-weight: 500;
-      line-height: 1.5;
-      letter-spacing: 0.3px;
-      color: #ffffff;
-      text-shadow: 0 0 25px #2f7dff, 0 0 50px #0044cc;
-      padding: 0 0.5rem;
-    }
-
-    .surprise-caption .highlight {
-      display: block;
-      margin-top: 0.7rem;
-      font-size: clamp(1.25rem, 6vw, 2rem);
-      font-weight: 700;
-      background: linear-gradient(135deg, #aac8ff, #6e9eff);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-shadow: 0 0 30px rgba(90, 160, 255, 0.7);
-    }
-  </style>
+  footer {
+    text-align: center;
+    margin-top: 36px;
+    color: #555570;
+    font-size: 0.85rem;
+  }
+</style>
 </head>
 <body>
-  <div class="card">
-    <div id="introScreen" class="intro">
-      <div class="intro-text">
-        <span class="name">Кирилл,</span>
-        прости, подарок задерживается
-      </div>
-      <div class="buttons">
-        <button id="forgiveBtn" class="btn forgive">Прощаю</button>
-        <button id="rejectBtn" class="btn reject">Не прощаю</button>
-      </div>
+  <div class="container">
+    <header>
+      <h1>🎉 Где сейчас празднуют Новый год</h1>
+      <p class="subtitle">Волна полуночи движется с востока на запад</p>
+    </header>
+
+    <div class="now-box">
+      <div class="now-time" id="localTime">--:--:--</div>
+      <div class="now-label">твоё местное время · <span id="utcTime"></span> UTC</div>
     </div>
 
-    <div id="timerScreen" class="timer-screen">
-      <h1>До вашего подарка осталось:</h1>
-      <div class="target-date">Время ориентировочное, возможно раньше, возможно позже</div>
-      <div id="countdownContainer" class="countdown"></div>
-    </div>
+    <div class="status-banner" id="banner"></div>
 
-    <div id="surpriseScreen" class="surprise" style="display: none;">
-      <img src="surprise.jpg" alt="Сюрприз">
-      <div class="surprise-caption">
-        Ну вот и всё, дождался 😉
-        <span class="highlight">Адрес: 10 лет октября 95. Яндекс маркет</span>
-      </div>
-    </div>
+    <div class="list" id="list"></div>
+
+    <footer>
+      Обновляется каждую секунду · Данные по официальным часовым поясам
+    </footer>
   </div>
 
-  <script>
-    (function() {
-      const targetDate = new Date(2026, 8, 30, 12, 0, 0);
+<script>
+const cities = [
+  { name: "Киритимати (Кирибати)", tz: "Pacific/Kiritimati", flag: "🇰🇮" },
+  { name: "Окленд", tz: "Pacific/Auckland", flag: "🇳🇿" },
+  { name: "Сидней", tz: "Australia/Sydney", flag: "🇦🇺" },
+  { name: "Токио", tz: "Asia/Tokyo", flag: "🇯🇵" },
+  { name: "Сеул", tz: "Asia/Seoul", flag: "🇰🇷" },
+  { name: "Пекин / Сингапур", tz: "Asia/Shanghai", flag: "🇨🇳" },
+  { name: "Бангкок", tz: "Asia/Bangkok", flag: "🇹🇭" },
+  { name: "Дели", tz: "Asia/Kolkata", flag: "🇮🇳" },
+  { name: "Дубай", tz: "Asia/Dubai", flag: "🇦🇪" },
+  { name: "Москва", tz: "Europe/Moscow", flag: "🇷🇺" },
+  { name: "Стамбул", tz: "Europe/Istanbul", flag: "🇹🇷" },
+  { name: "Берлин / Париж", tz: "Europe/Berlin", flag: "🇩🇪" },
+  { name: "Лондон", tz: "Europe/London", flag: "🇬🇧" },
+  { name: "Рио-де-Жанейро", tz: "America/Sao_Paulo", flag: "🇧🇷" },
+  { name: "Нью-Йорк", tz: "America/New_York", flag: "🇺🇸" },
+  { name: "Чикаго", tz: "America/Chicago", flag: "🇺🇸" },
+  { name: "Лос-Анджелес", tz: "America/Los_Angeles", flag: "🇺🇸" },
+  { name: "Гонолулу", tz: "Pacific/Honolulu", flag: "🇺🇸" },
+  { name: "Американское Самоа", tz: "Pacific/Pago_Pago", flag: "🇦🇸" }
+];
 
-      const introScreen = document.getElementById('introScreen');
-      const timerScreen = document.getElementById('timerScreen');
-      const surpriseScreen = document.getElementById('surpriseScreen');
-      const container = document.getElementById('countdownContainer');
-      const forgiveBtn = document.getElementById('forgiveBtn');
-      const rejectBtn = document.getElementById('rejectBtn');
+function getParts(tz) {
+  const now = new Date();
+  const formatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone: tz,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23'
+  });
+  const parts = formatter.formatToParts(now);
+  const get = type => parts.find(p => p.type === type)?.value;
+  return {
+    year: +get('year'),
+    month: +get('month'),
+    day: +get('day'),
+    hour: +get('hour'),
+    minute: +get('minute'),
+    second: +get('second'),
+    str: `${get('hour')}:${get('minute')}:${get('second')}`,
+    dateStr: `${get('day')}.${get('month')}.${get('year')}`
+  };
+}
 
-      forgiveBtn.addEventListener('click', () => {
-        introScreen.style.display = 'none';
-        timerScreen.classList.add('active');
-        if (new Date() >= targetDate) {
-          showSurprise();
-        } else {
-          startTimer();
-        }
-      });
+function update() {
+  const now = new Date();
+  const local = now.toLocaleTimeString('ru-RU', { hour12: false });
+  const utc = now.toLocaleTimeString('ru-RU', { timeZone: 'UTC', hour12: false });
+  document.getElementById('localTime').textContent = local;
+  document.getElementById('utcTime').textContent = utc;
 
-      rejectBtn.addEventListener('click', () => {});
+  let celebratingNow = [];
+  let alreadyCount = 0;
 
-      function createTimeBlock(value, label, id) {
-        return `
-          <div class="time-block">
-            <div class="number" id="${id}">${value}</div>
-            <div class="label">${label}</div>
-          </div>
-        `;
-      }
+  const list = document.getElementById('list');
+  list.innerHTML = '';
 
-      function renderInitialLayout() {
-        container.innerHTML = `
-          ${createTimeBlock('00', 'дней', 'days')}
-          <div class="divider">:</div>
-          ${createTimeBlock('00', 'часов', 'hours')}
-          <div class="divider">:</div>
-          ${createTimeBlock('00', 'минут', 'minutes')}
-          <div class="divider">:</div>
-          ${createTimeBlock('00', 'секунд', 'seconds')}
-        `;
-      }
+  cities.forEach(city => {
+    const p = getParts(city.tz);
+    const isNewYear = p.year > 2026 || (p.year === 2027 && p.month === 1 && p.day === 1);
+    const hoursAfter = isNewYear ? p.hour + p.minute / 60 : -1;
+    const isCelebrating = isNewYear && hoursAfter < 4;
+    const isAlready = isNewYear && hoursAfter >= 4;
 
-      const pad = (num) => String(num).padStart(2, '0');
-      let intervalId = null;
+    if (isCelebrating) celebratingNow.push(city.name);
+    if (isAlready || isCelebrating) alreadyCount++;
 
-      function showSurprise() {
-        if (intervalId) {
-          clearInterval(intervalId);
-          intervalId = null;
-        }
-        timerScreen.classList.remove('active');
-        timerScreen.style.display = 'none';
-        surpriseScreen.style.display = 'block';
-      }
+    const div = document.createElement('div');
+    div.className = 'city' + (isCelebrating ? ' celebrating' : isAlready ? ' already' : '');
 
-      function startTimer() {
-        renderInitialLayout();
+    let badge = '';
+    if (isCelebrating) badge = `<span class="badge now">ПРАЗДНУЮТ СЕЙЧАС 🎉</span>`;
+    else if (isAlready) badge = `<span class="badge done">уже 2027</span>`;
+    else badge = `<span class="badge wait">ещё 2026</span>`;
 
-        const tick = () => {
-          const now = new Date();
-          const diff = targetDate - now;
+    div.innerHTML = `
+      <div class="city-info">
+        <div class="city-name">${city.flag} ${city.name}</div>
+        <div class="city-tz">${city.tz}</div>
+        ${badge}
+      </div>
+      <div class="city-time">
+        <div class="city-clock">${p.str}</div>
+        <div class="city-date">${p.dateStr}</div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
 
-          if (diff <= 0) {
-            showSurprise();
-            return;
-          }
+  const banner = document.getElementById('banner');
+  if (celebratingNow.length > 0) {
+    banner.className = 'status-banner show';
+    banner.textContent = `🔥 Сейчас празднуют: ${celebratingNow.join(', ')}`;
+  } else if (alreadyCount > 0) {
+    banner.className = 'status-banner show';
+    banner.style.background = 'linear-gradient(90deg, #2ecc71, #27ae60)';
+    banner.textContent = `Уже встретили Новый год: ${alreadyCount} из ${cities.length} зон`;
+  } else {
+    banner.className = 'status-banner';
+  }
+}
 
-          const totalSeconds = Math.floor(diff / 1000);
-          const days = Math.floor(totalSeconds / (3600 * 24));
-          const hours = Math.floor((totalSeconds % (3600 * 24)) / 3600);
-          const minutes = Math.floor((totalSeconds % 3600) / 60);
-          const seconds = totalSeconds % 60;
-
-          const daysEl = document.getElementById('days');
-          const hoursEl = document.getElementById('hours');
-          const minutesEl = document.getElementById('minutes');
-          const secondsEl = document.getElementById('seconds');
-
-          if (daysEl && hoursEl && minutesEl && secondsEl) {
-            daysEl.textContent = pad(days);
-            hoursEl.textContent = pad(hours);
-            minutesEl.textContent = pad(minutes);
-            secondsEl.textContent = pad(seconds);
-          } else {
-            renderInitialLayout();
-          }
-        };
-
-        tick();
-        if (intervalId) clearInterval(intervalId);
-        intervalId = setInterval(tick, 1000);
-      }
-    })();
-  </script>
+update();
+setInterval(update, 1000);
+</script>
 </body>
 </html>
